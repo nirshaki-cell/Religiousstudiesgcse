@@ -54,6 +54,14 @@ a{color:inherit}
 .tab small{display:block;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:4px;font-weight:300}
 .tab[aria-selected=true]{background:var(--tint);border-color:var(--tint)}
 .tab:hover{filter:brightness(.98)}
+.ttabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 24px}
+@media(max-width:760px){.ttabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:440px){.ttabs{grid-template-columns:minmax(0,1fr)}}
+.ttab{display:block;text-decoration:none;color:var(--ink);background:var(--cream);border:2px solid var(--line);border-top:6px solid var(--acc);border-radius:14px;padding:14px 16px;line-height:1.3;font-size:1.02rem;transition:transform .2s}
+.ttab:hover{transform:translateY(-2px)}
+.ttab small{display:block;font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.ttab.on{background:var(--tint2);border-color:var(--acc);font-weight:400}
+.tnote{text-align:center;color:var(--muted)}
 .tablist.four{grid-template-columns:repeat(4,minmax(0,1fr));max-width:1000px}
 @media(max-width:760px){.tablist.four{grid-template-columns:repeat(2,minmax(0,1fr))}.tablist.four .tab{border-radius:16px;border-bottom:2px solid var(--line)}}
 </style>
@@ -65,8 +73,8 @@ a{color:inherit}
     </div>
     <div class="tablist four" id="tl-alevel" role="tablist" aria-label="A level areas" hidden>
       <button class="tab al1" role="tab" id="t-alevel-philosophy" data-area="alevel-philosophy" aria-controls="view" aria-selected="false" tabindex="-1"><small>A level · Tab 1</small>Philosophy of Religion</button>
-      <button class="tab al2" role="tab" id="t-alevel-ethics" data-area="alevel-ethics" aria-controls="view" aria-selected="false" tabindex="-1"><small>A level · Tab 2</small>Ethics</button>
-      <button class="tab al3" role="tab" id="t-alevel-nt" data-area="alevel-nt" aria-controls="view" aria-selected="false" tabindex="-1"><small>A level · Tab 3</small>New Testament</button>
+      <button class="tab al2" role="tab" id="t-alevel-ethics" data-area="alevel-ethics" aria-controls="view" aria-selected="false" tabindex="-1"><small>A level · Tab 2</small>Religion and Ethics</button>
+      <button class="tab al3" role="tab" id="t-alevel-nt" data-area="alevel-nt" aria-controls="view" aria-selected="false" tabindex="-1"><small>A level · Tab 3</small>New Testament Studies</button>
       <button class="tab al4" role="tab" id="t-alevel-christianity" data-area="alevel-christianity" aria-controls="view" aria-selected="false" tabindex="-1"><small>A level · Tab 4</small>Christianity</button>
     </div>
   </div>
@@ -195,16 +203,24 @@ const AREAS={
   'philosophy-ethics':{cls:'pe',title:'Philosophy and Ethics',blurb:'Big questions, arguments and moral issues. Pick your exam board to see its philosophy, ethics and thematic units.'}
 };
 const ALEVEL={
-  'alevel-philosophy':{cls:'al1',title:'Philosophy of Religion',paper:'Paper 1',blurb:'Arguments about the existence of God, religious experience, the problem of evil and suffering, and religious language.'},
-  'alevel-ethics':{cls:'al2',title:'Ethics',paper:'Paper 2',blurb:'Ethical theories and how they apply to moral issues, with the work of key scholars.'},
-  'alevel-nt':{cls:'al3',title:'New Testament',paper:'Paper 4',blurb:'The study of New Testament texts: their background, interpretation and scholarship.'},
-  'alevel-christianity':{cls:'al4',title:'Christianity',paper:'Paper 3',blurb:'Christian beliefs, practices and their development, with the work of key thinkers.'}
+  'alevel-philosophy':{cls:'al1',title:'Philosophy of Religion',paper:'Paper 1',code:'9RS0/01',blurb:'Arguments about the existence of God, religious experience, the problem of evil and suffering, and religious language.',
+    topics:['Philosophical issues and questions','The nature and influence of religious experience','Problems of evil and suffering','Religious language','Works of scholars','Influences of developments in religious belief']},
+  'alevel-ethics':{cls:'al2',title:'Religion and Ethics',paper:'Paper 2',code:'9RS0/02',blurb:'Ethical theories, ethical language and how they apply to moral issues, with the work of key scholars.',
+    topics:['Significant concepts in issues or debates in religion and ethics','A study of three ethical theories','Application of ethical theories to issues of importance','Ethical language','Deontology, Virtue Ethics and the works of scholars','Medical ethics: beginning and end of life issues']},
+  'alevel-nt':{cls:'al3',title:'New Testament Studies',paper:'Paper 3',code:'9RS0/03',blurb:'The New Testament in its context: the person of Jesus, interpretation of the texts and the work of scholars.',
+    topics:['Social, historical and religious context of the New Testament','Texts and interpretation of the Person of Jesus','Interpreting the text and issues of relationship, purpose and authorship','Ways of interpreting the scripture','Texts and interpretation: the Kingdom of God, conflict, the death and resurrection of Jesus','Scientific and historical-critical challenges, ethical living and the works of scholars']},
+  'alevel-christianity':{cls:'al4',title:'Christianity',paper:'Paper 4, Option 4B',code:'9RS0/4B',blurb:'The study of Christianity: beliefs, sources of authority, practice, history, scholars and society.',
+    topics:['Religious beliefs, values and teachings','Sources of wisdom and authority','Practices that shape and express religious identity','Social and historical developments','Works of scholars','Religion and society']}
 };
-function alevelPage(a){
+function alevelPage(a,n){
   const A=ALEVEL[a];
+  const tabs=A.topics.map((t,k)=>`<a class="ttab${k+1===n?' on':''}" href="#${a}-${k+1}"${k+1===n?' aria-current="page"':''}><small>Topic ${k+1}</small>${t}</a>`).join('');
+  const body=n?`<div class="band"><p class="code">Edexcel A level · ${A.code} · Topic ${n}</p><h2>${A.topics[n-1]}</h2><p>Notes, slideshows, workbooks and quizzes for this topic are being prepared.</p></div>`
+    :`<p class="tnote">Choose a topic above. Students take three of the four A level papers.</p>`;
   return `<section class="panel ${A.cls}"><div class="wrap">
-    <div class="intro"><h2>${A.title}</h2><p>${A.blurb}</p></div>
-    <div class="band"><p class="code">A level · Edexcel Religious Studies (9RS0) · ${A.paper}</p><h2>Coming soon</h2><p>Notes, slideshows, workbooks and quizzes for this paper are being prepared. In the meantime, the GCSE sections may help with the foundations.</p><p><a class="go" href="#religion">Go to GCSE →</a></p></div>
+    <div class="intro"><p class="code">Edexcel A level Religious Studies · ${A.paper} (${A.code})</p><h2>${A.title}</h2><p>${A.blurb}</p></div>
+    <nav class="ttabs" aria-label="${A.title} topics">${tabs}</nav>
+    ${body}
   </div></section>`;
 }
 const BOARDS=[
@@ -474,9 +490,9 @@ function route(){
   const al=h.startsWith('alevel');
   document.getElementById('tl-gcse').hidden=al;document.getElementById('tl-alevel').hidden=!al;
   if(al){document.getElementById('lv-gcse').removeAttribute('aria-current');document.getElementById('lv-alevel').setAttribute('aria-current','page')}else{document.getElementById('lv-alevel').removeAttribute('aria-current');document.getElementById('lv-gcse').setAttribute('aria-current','page')}
-  if(al){const a=ALEVEL[h]?h:'alevel-philosophy';
+  if(al){const m=h.match(/^(alevel-[a-z]+)(?:-(\d))?$/);const a=m&&ALEVEL[m[1]]?m[1]:'alevel-philosophy';const n=m&&m[2]&&+m[2]<=ALEVEL[a].topics.length?+m[2]:0;
     for(const t of tabs){const on=t.dataset.area===a;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;if(on)view.setAttribute('aria-labelledby',t.id)}
-    view.innerHTML=alevelPage(a);return}
+    view.innerHTML=alevelPage(a,n);if(n)view.querySelector('.band')?.scrollIntoView({block:'nearest'});return}
   const um=h.match(new RegExp(`^(${Object.keys(UNIT_INFO).join('|')})(?:-(.+))?$`));
   const a=um?(UNIT_INFO[um[1]].area||'religion'):h.startsWith('philosophy-ethics')?'philosophy-ethics':'religion';
   const b=BOARDS.find(x=>h===`${a}-${x.id}`);
