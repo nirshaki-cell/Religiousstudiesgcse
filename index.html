@@ -16,6 +16,10 @@ a{color:inherit}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:6px}
 .rel{--tint:var(--green);--tint2:var(--green2);--acc:var(--green-ink)}
 .pe{--tint:var(--blue);--tint2:var(--blue2);--acc:var(--blue-ink)}
+.al1{--tint:var(--blue);--tint2:var(--blue2);--acc:var(--blue-ink)}
+.al2{--tint:var(--green);--tint2:var(--green2);--acc:var(--green-ink)}
+.al3{--tint:#ece0f5;--tint2:#f5eefa;--acc:#5a2f78}
+.al4{--tint:#fbe3d6;--tint2:#fdf0e8;--acc:#8a3f1c}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -29,7 +33,9 @@ a{color:inherit}
 .lede{max-width:58ch;margin:18px auto 0;color:var(--muted)}
 .levels{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:24px}
 .chip{background:var(--cream);border:1px solid var(--line);border-radius:999px;padding:6px 16px;font-size:.9rem}
-.chip.off{color:var(--muted);background:transparent;border-style:dashed}
+.chip{text-decoration:none;color:var(--ink);transition:background .2s}
+.chip:hover{filter:brightness(.97)}
+.chip[aria-current=page]{background:var(--ink);color:var(--cream);border-color:var(--ink);font-weight:400}
 .top a.home{text-decoration:none}
 </style>
 <header class="top">
@@ -37,7 +43,7 @@ a{color:inherit}
     <p class="label">Religious Studies · UK exam boards</p>
     <h1><a class="home" href="#religion">Religious Studies Companion</a></h1>
     <p class="lede">Clear, well-organised support for Religious Studies students, matched to your exam board. Choose an area below to begin.</p>
-    <div class="levels"><span class="chip">GCSE</span><span class="chip off">A level · coming later</span></div>
+    <nav class="levels" aria-label="Level of study"><a class="chip" id="lv-gcse" href="#religion">GCSE</a><a class="chip" id="lv-alevel" href="#alevel">A level</a></nav>
   </div>
 </header>
 
@@ -48,12 +54,20 @@ a{color:inherit}
 .tab small{display:block;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:4px;font-weight:300}
 .tab[aria-selected=true]{background:var(--tint);border-color:var(--tint)}
 .tab:hover{filter:brightness(.98)}
+.tablist.four{grid-template-columns:repeat(4,minmax(0,1fr));max-width:1000px}
+@media(max-width:760px){.tablist.four{grid-template-columns:repeat(2,minmax(0,1fr))}.tablist.four .tab{border-radius:16px;border-bottom:2px solid var(--line)}}
 </style>
 <nav class="tabs-band" aria-label="Areas of study">
   <div class="wrap">
-    <div class="tablist" role="tablist">
+    <div class="tablist" id="tl-gcse" role="tablist" aria-label="GCSE areas">
       <button class="tab rel" role="tab" id="t-religion" data-area="religion" aria-controls="view" aria-selected="true" tabindex="0"><small>Tab 1</small>Religions</button>
       <button class="tab pe" role="tab" id="t-philosophy-ethics" data-area="philosophy-ethics" aria-controls="view" aria-selected="false" tabindex="-1"><small>Tab 2</small>Philosophy and Ethics</button>
+    </div>
+    <div class="tablist four" id="tl-alevel" role="tablist" aria-label="A level areas" hidden>
+      <button class="tab al1" role="tab" id="t-alevel-philosophy" data-area="alevel-philosophy" aria-controls="view" aria-selected="false" tabindex="-1"><small>A level · Tab 1</small>Philosophy of Religion</button>
+      <button class="tab al2" role="tab" id="t-alevel-ethics" data-area="alevel-ethics" aria-controls="view" aria-selected="false" tabindex="-1"><small>A level · Tab 2</small>Ethics</button>
+      <button class="tab al3" role="tab" id="t-alevel-nt" data-area="alevel-nt" aria-controls="view" aria-selected="false" tabindex="-1"><small>A level · Tab 3</small>New Testament</button>
+      <button class="tab al4" role="tab" id="t-alevel-christianity" data-area="alevel-christianity" aria-controls="view" aria-selected="false" tabindex="-1"><small>A level · Tab 4</small>Christianity</button>
     </div>
   </div>
 </nav>
@@ -168,7 +182,7 @@ footer p{margin:4px 0}
 .go,.back,.ugroup,.res h3,.prose h3,.practice h3,.pn a,.practice .mk,.slot.go strong,.slot.go span,h1,h2,h3{color:var(--ink)}
 </style>
 <footer><div class="wrap">
-  <p>Religious Studies Companion · GCSE now, A level to follow · Content in development</p>
+  <p>Religious Studies Companion · GCSE and A level · Content in development</p>
   <details class="credits"><summary>Image credits</summary><ul id="credits"></ul></details>
 </div></footer>
 
@@ -180,6 +194,19 @@ const AREAS={
   'religion':{cls:'rel',title:'Religions',blurb:'Beliefs, teachings and practices. Pick your exam board to see which religions it offers.'},
   'philosophy-ethics':{cls:'pe',title:'Philosophy and Ethics',blurb:'Big questions, arguments and moral issues. Pick your exam board to see its philosophy, ethics and thematic units.'}
 };
+const ALEVEL={
+  'alevel-philosophy':{cls:'al1',title:'Philosophy of Religion',paper:'Paper 1',blurb:'Arguments about the existence of God, religious experience, the problem of evil and suffering, and religious language.'},
+  'alevel-ethics':{cls:'al2',title:'Ethics',paper:'Paper 2',blurb:'Ethical theories and how they apply to moral issues, with the work of key scholars.'},
+  'alevel-nt':{cls:'al3',title:'New Testament',paper:'Paper 4',blurb:'The study of New Testament texts: their background, interpretation and scholarship.'},
+  'alevel-christianity':{cls:'al4',title:'Christianity',paper:'Paper 3',blurb:'Christian beliefs, practices and their development, with the work of key thinkers.'}
+};
+function alevelPage(a){
+  const A=ALEVEL[a];
+  return `<section class="panel ${A.cls}"><div class="wrap">
+    <div class="intro"><h2>${A.title}</h2><p>${A.blurb}</p></div>
+    <div class="band"><p class="code">A level · Edexcel Religious Studies (9RS0) · ${A.paper}</p><h2>Coming soon</h2><p>Notes, slideshows, workbooks and quizzes for this paper are being prepared. In the meantime, the GCSE sections may help with the foundations.</p><p><a class="go" href="#religion">Go to GCSE →</a></p></div>
+  </div></section>`;
+}
 const BOARDS=[
  {id:'aqa',name:'AQA',short:'Religious Studies A and B',
   intro:'AQA offers two GCSE Religious Studies courses. Most schools take Specification A; Specification B is a Catholic Christianity course.',
@@ -444,6 +471,12 @@ async function unitPage(u,cid){
 }
 function route(){
   const h=location.hash.slice(1);
+  const al=h.startsWith('alevel');
+  document.getElementById('tl-gcse').hidden=al;document.getElementById('tl-alevel').hidden=!al;
+  if(al){document.getElementById('lv-gcse').removeAttribute('aria-current');document.getElementById('lv-alevel').setAttribute('aria-current','page')}else{document.getElementById('lv-alevel').removeAttribute('aria-current');document.getElementById('lv-gcse').setAttribute('aria-current','page')}
+  if(al){const a=ALEVEL[h]?h:'alevel-philosophy';
+    for(const t of tabs){const on=t.dataset.area===a;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;if(on)view.setAttribute('aria-labelledby',t.id)}
+    view.innerHTML=alevelPage(a);return}
   const um=h.match(new RegExp(`^(${Object.keys(UNIT_INFO).join('|')})(?:-(.+))?$`));
   const a=um?(UNIT_INFO[um[1]].area||'religion'):h.startsWith('philosophy-ethics')?'philosophy-ethics':'religion';
   const b=BOARDS.find(x=>h===`${a}-${x.id}`);
@@ -457,7 +490,8 @@ tabs.forEach((t,i)=>{
   t.addEventListener('click',()=>{location.hash=t.dataset.area});
   t.addEventListener('keydown',e=>{
     if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
-    const n=tabs[(i+1)%tabs.length];location.hash=n.dataset.area;n.focus();
+    const g=[...t.parentElement.querySelectorAll('.tab')],j=g.indexOf(t);
+    const n=g[(j+(e.key==='ArrowRight'?1:g.length-1))%g.length];location.hash=n.dataset.area;n.focus();
   });
 });
 addEventListener('hashchange',route);route();
