@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz: The Life of Siddhartha Gautama</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@300;400;600;700&display=swap">
+<style>
+:root{--bg:#f1f6fb;--card:#fbf6ec;--ink:#3b2a20;--muted:#6e5a4c;--line:#e6dccb;
+  --blue:#CFE3F7;--blue-ink:#1F4F7A;--green:#D6EFDF;--green-ink:#245C3C;--red:#F6D5D1;--red-ink:#8E2F2A}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Avenir Next","Avenir","Nunito Sans",Arial,sans-serif;font-weight:400;line-height:1.55}
+main{max-width:760px;margin:0 auto;padding:clamp(24px,6vw,56px) 16px}
+.kicker{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--blue-ink);font-weight:700;margin:0 0 6px}
+h1{font-weight:400;font-size:clamp(1.7rem,4.5vw,2.4rem);line-height:1.2;margin:0 0 8px}
+.lede{color:var(--muted);margin:0 0 24px}
+.panel{background:var(--card);border-radius:16px;padding:clamp(20px,4vw,32px);border-top:6px solid var(--blue)}
+.progress{display:flex;justify-content:space-between;align-items:center;font-size:.9rem;color:var(--muted);margin-bottom:10px}
+.bar{height:10px;background:#fff;border-radius:999px;overflow:hidden;border:1px solid var(--line);margin-bottom:22px}
+.bar span{display:block;height:100%;background:var(--blue-ink);width:0;transition:width .3s}
+h2{font-weight:600;font-size:1.3rem;line-height:1.4;margin:0 0 18px}
+.opts{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.opt{width:100%;text-align:left;font:inherit;font-size:1.05rem;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer;display:flex;gap:12px;align-items:flex-start}
+.opt b{flex:none;width:1.8em;height:1.8em;border-radius:50%;background:var(--blue);color:var(--blue-ink);display:grid;place-items:center;font-size:.9rem}
+.opt:hover:not(:disabled){border-color:var(--blue-ink)}
+.opt:disabled{cursor:default}
+.opt.right{background:var(--green);border-color:var(--green-ink)}
+.opt.right b{background:var(--green-ink);color:#fff}
+.opt.wrong{background:var(--red);border-color:var(--red-ink)}
+.opt.wrong b{background:var(--red-ink);color:#fff}
+.feedback{margin-top:18px;border-radius:12px;padding:14px 16px;display:none}
+.feedback.show{display:block}
+.feedback.good{background:var(--green)} .feedback.bad{background:var(--blue)}
+.feedback p{margin:0}
+.feedback strong{display:block;margin-bottom:4px}
+.actions{display:flex;justify-content:flex-end;margin-top:20px;gap:10px;flex-wrap:wrap}
+.btn{font:inherit;font-weight:700;border:0;border-radius:999px;padding:12px 22px;cursor:pointer;background:var(--blue-ink);color:#fff}
+.btn.ghost{background:var(--blue);color:var(--blue-ink)}
+.btn[hidden]{display:none}
+.score{font-size:3rem;font-weight:700;color:var(--green-ink);line-height:1;margin:4px 0 8px}
+.review{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:8px}
+.review li{background:#fff;border-radius:10px;padding:10px 14px;border-left:6px solid var(--green-ink)}
+.review li.x{border-left-color:var(--red-ink)}
+.review .ans{color:var(--muted);font-size:.95rem}
+:focus-visible{outline:3px solid var(--blue-ink);outline-offset:3px}
+.note{font-size:.85rem;color:var(--muted);margin-top:18px}
+</style>
+</head>
+<body>
+<main>
+<p class="kicker">Buddhism · Chapter 1 · Quiz</p>
+<h1>The Life of Siddhartha Gautama</h1>
+<p class="lede">Ten multiple-choice questions. Choose an answer to see if you are right, then move on. Keep the slideshow or chapter open if you need it.</p>
+<section class="panel" id="quiz" aria-live="polite"></section>
+<p class="note">Questions are based on Chapter 1 of the Buddhism unit and its slideshow notes.</p>
+</main>
+<script>
+const Q=[
+ {q:"Where was Siddhartha Gautama born?",o:["Bodh Gaya","Lumbini","Sarnath","Kushinagara"],a:1,e:"He was born in the gardens of Lumbini, in present-day southern Nepal."},
+ {q:"Before Siddhartha was conceived, what did Queen Maya dream of?",o:["A golden wheel turning","A white horse galloping","A white elephant holding a white lotus","A great tree in flower"],a:2,e:"The white elephant stood for purity, strength and royal wisdom; the lotus for spiritual awakening."},
+ {q:"What did the sage Asita predict about Siddhartha?",o:["He would become a great universal monarch or a Buddha","He would become a famous warrior","He would die young","He would become a Hindu priest"],a:0,e:"Asita said he would become a Chakravartin (a universal monarch) if he stayed in the palace, or a Buddha if he saw suffering."},
+ {q:"What does the name of Siddhartha’s son, Rahula, mean in Pali?",o:["Light","Joy","Awakened one","Fetter or bond"],a:3,e:"Rahula means “fetter” or “bond”: even family tied Siddhartha to worldly life."},
+ {q:"Which was the fourth of the Four Sights?",o:["A sick man","A holy man","A dead man","A king"],a:1,e:"The fourth sight was a calm wandering ascetic (samana). It gave Siddhartha hope."},
+ {q:"Which two universal truths did the first three sights show Siddhartha?",o:["Dukkha (suffering) and anicca (impermanence)","Samsara and Nirvana","Karuna and metta","Sila and samadhi"],a:0,e:"Ageing, sickness and death showed him suffering (dukkha) and impermanence (anicca)."},
+ {q:"What was the name of the horse Siddhartha rode when he left the palace?",o:["Channa","Sujata","Kanthaka","Asita"],a:2,e:"He rode Kanthaka. Channa was his charioteer, who rode with him."},
+ {q:"Which simile is used to explain the Middle Way?",o:["A lotus growing in mud","The strings of a lute","A raft crossing a river","A burning house"],a:1,e:"Strings too loose make no music; too tight, they snap; balanced, they make a clear sound."},
+ {q:"What did Siddhartha understand in the Third Watch of the Night?",o:["His own past lives","How Mara’s daughters tempted him","The Four Noble Truths and Dependent Arising","How beings are reborn according to kamma"],a:2,e:"In the Third Watch, as the morning star rose, he understood the Four Noble Truths and Dependent Arising. Past lives came in the First Watch; kamma and samsara in the Second."},
+ {q:"Where did the Buddha give his first sermon?",o:["The Deer Park at Sarnath","Bodh Gaya","Kushinagara","Kapilavastu"],a:0,e:"At the Deer Park at Sarnath he taught the five ascetics, who became the first Sangha."}
+];
+const L="ABCD", box=document.getElementById('quiz');
+let i=0, score=0, picks=[];
+function render(){
+  if(i>=Q.length) return done();
+  const x=Q[i];
+  box.innerHTML=`<div class="progress"><span>Question ${i+1} of ${Q.length}</span><span>Score: ${score}</span></div>
+  <div class="bar" aria-hidden="true"><span style="width:${i/Q.length*100}%"></span></div>
+  <h2 id="qh" tabindex="-1">${x.q}</h2>
+  <ul class="opts" role="list">${x.o.map((t,k)=>`<li><button class="opt" data-k="${k}"><b>${L[k]}</b><span>${t}</span></button></li>`).join('')}</ul>
+  <div class="feedback" id="fb"></div>
+  <div class="actions"><button class="btn" id="next" hidden>${i===Q.length-1?'See my score':'Next question'} →</button></div>`;
+  box.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>choose(+b.dataset.k)));
+  document.getElementById('next').addEventListener('click',()=>{i++;render();document.getElementById('qh')?.focus();});
+}
+function choose(k){
+  const x=Q[i], ok=k===x.a; picks[i]=k; if(ok) score++;
+  box.querySelectorAll('.opt').forEach((b,j)=>{b.disabled=true; if(j===x.a) b.classList.add('right'); else if(j===k) b.classList.add('wrong');});
+  const fb=document.getElementById('fb');
+  fb.className='feedback show '+(ok?'good':'bad');
+  fb.innerHTML=`<strong>${ok?'Correct, well done!':'Not quite. The answer is '+L[x.a]+'.'}</strong><p>${x.e}</p>`;
+  const n=document.getElementById('next'); n.hidden=false; n.focus();
+}
+function done(){
+  const msg=score>=8?'Excellent work: you know this chapter well.':score>=5?'Good effort: you have the main ideas. Review the ones you missed below.':'A good start. Look back at the slideshow, then try again.';
+  box.innerHTML=`<h2 id="qh" tabindex="-1">Your score</h2><p class="score">${score} / ${Q.length}</p><p>${msg}</p>
+  <ul class="review">${Q.map((x,j)=>`<li class="${picks[j]===x.a?'':'x'}"><b>${j+1}. ${x.q}</b><br><span class="ans">${picks[j]===x.a?'✓ You answered correctly: ':'Correct answer: '}${x.o[x.a]}</span></li>`).join('')}</ul>
+  <div class="actions"><button class="btn" id="again">Try again</button></div>`;
+  document.getElementById('again').addEventListener('click',()=>{i=0;score=0;picks=[];render();document.getElementById('qh').focus();});
+  document.getElementById('qh').focus();
+}
+render();
+</script>
+</body>
+</html>

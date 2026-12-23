@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz: Sex Before Marriage, Cohabitation and Adultery</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@300;400;600;700&display=swap">
+<style>
+:root{--bg:#f1f6fb;--card:#fbf6ec;--ink:#3b2a20;--muted:#6e5a4c;--line:#e6dccb;
+  --blue:#CFE3F7;--blue-ink:#1F4F7A;--green:#D6EFDF;--green-ink:#245C3C;--red:#F6D5D1;--red-ink:#8E2F2A}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Avenir Next","Avenir","Nunito Sans",Arial,sans-serif;font-weight:400;line-height:1.55}
+main{max-width:760px;margin:0 auto;padding:clamp(24px,6vw,56px) 16px}
+.kicker{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--blue-ink);font-weight:700;margin:0 0 6px}
+h1{font-weight:400;font-size:clamp(1.7rem,4.5vw,2.4rem);line-height:1.2;margin:0 0 8px}
+.lede{color:var(--muted);margin:0 0 24px}
+.panel{background:var(--card);border-radius:16px;padding:clamp(20px,4vw,32px);border-top:6px solid var(--blue)}
+.progress{display:flex;justify-content:space-between;align-items:center;font-size:.9rem;color:var(--muted);margin-bottom:10px}
+.bar{height:10px;background:#fff;border-radius:999px;overflow:hidden;border:1px solid var(--line);margin-bottom:22px}
+.bar span{display:block;height:100%;background:var(--blue-ink);width:0;transition:width .3s}
+h2{font-weight:600;font-size:1.3rem;line-height:1.4;margin:0 0 18px}
+.opts{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.opt{width:100%;text-align:left;font:inherit;font-size:1.05rem;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer;display:flex;gap:12px;align-items:flex-start}
+.opt b{flex:none;width:1.8em;height:1.8em;border-radius:50%;background:var(--blue);color:var(--blue-ink);display:grid;place-items:center;font-size:.9rem}
+.opt:hover:not(:disabled){border-color:var(--blue-ink)}
+.opt:disabled{cursor:default}
+.opt.right{background:var(--green);border-color:var(--green-ink)}
+.opt.right b{background:var(--green-ink);color:#fff}
+.opt.wrong{background:var(--red);border-color:var(--red-ink)}
+.opt.wrong b{background:var(--red-ink);color:#fff}
+.feedback{margin-top:18px;border-radius:12px;padding:14px 16px;display:none}
+.feedback.show{display:block}
+.feedback.good{background:var(--green)} .feedback.bad{background:var(--blue)}
+.feedback p{margin:0}
+.feedback strong{display:block;margin-bottom:4px}
+.actions{display:flex;justify-content:flex-end;margin-top:20px;gap:10px;flex-wrap:wrap}
+.btn{font:inherit;font-weight:700;border:0;border-radius:999px;padding:12px 22px;cursor:pointer;background:var(--blue-ink);color:#fff}
+.btn.ghost{background:var(--blue);color:var(--blue-ink)}
+.btn[hidden]{display:none}
+.score{font-size:3rem;font-weight:700;color:var(--green-ink);line-height:1;margin:4px 0 8px}
+.review{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:8px}
+.review li{background:#fff;border-radius:10px;padding:10px 14px;border-left:6px solid var(--green-ink)}
+.review li.x{border-left-color:var(--red-ink)}
+.review .ans{color:var(--muted);font-size:.95rem}
+:focus-visible{outline:3px solid var(--blue-ink);outline-offset:3px}
+.note{font-size:.85rem;color:var(--muted);margin-top:18px}
+</style>
+</head>
+<body>
+<main>
+<p class="kicker">Relationships and Families · Chapter 2 · Quiz</p>
+<h1>Sex Before Marriage, Cohabitation and Adultery</h1>
+<p class="lede">Ten multiple-choice questions. Choose an answer to see if you are right, then move on. Keep the slideshow or chapter open if you need it.</p>
+<section class="panel" id="quiz" aria-live="polite"></section>
+<p class="note">Questions are based on Chapter 2 of the Relationships and Families unit and its slideshow notes.</p>
+</main>
+<script>
+const Q=[
+{
+"q": "What two purposes of sex do traditional Christians teach?",
+"o": [
+"Unitive and procreative",
+"Pleasure and health",
+"Legal and social",
+"Private and public"
+],
+"a": 0,
+"e": "Sex unites husband and wife and is open to children."
+},
+{
+"q": "Which passage calls the body a “temple of the Holy Spirit”?",
+"o": [
+"Genesis 2:24",
+"Exodus 20:14",
+"1 Corinthians 6:18–19",
+"Matthew 5:28"
+],
+"a": 2,
+"e": "St Paul wrote this to Christians in Corinth."
+},
+{
+"q": "Who popularised Situation Ethics in the 1960s?",
+"o": [
+"St Paul",
+"Joseph Fletcher",
+"Thomas Aquinas",
+"Pope Paul VI"
+],
+"a": 1,
+"e": "It asks what is the most loving thing to do."
+},
+{
+"q": "What is zina?",
+"o": [
+"A marriage gift",
+"A wedding feast",
+"A form of fasting",
+"Any sex outside a valid Islamic marriage"
+],
+"a": 3,
+"e": "It covers premarital sex and adultery."
+},
+{
+"q": "Which Surah says “do not approach unlawful sexual intercourse”?",
+"o": [
+"Surah 2:187",
+"Surah 17:32",
+"Surah 30:21",
+"Surah 7:81"
+],
+"a": 1,
+"e": "Muslims should avoid anything that leads to zina."
+},
+{
+"q": "In Sikhism, lust (kaam) is one of the…",
+"o": [
+"Five Ks",
+"Four Laavaan",
+"Ten Gurus",
+"Five Evils"
+],
+"a": 3,
+"e": "Keeping sex for marriage helps overcome it."
+},
+{
+"q": "What does the law say about “common-law marriage” in England and Wales?",
+"o": [
+"It gives full rights after two years",
+"It is a myth with no legal reality",
+"It applies only to Christians",
+"It was abolished in 2013"
+],
+"a": 1,
+"e": "Cohabiting partners do not automatically inherit."
+},
+{
+"q": "Which Commandment forbids adultery?",
+"o": [
+"First",
+"Fourth",
+"Sixth",
+"Seventh"
+],
+"a": 3,
+"e": "Exodus 20:14."
+},
+{
+"q": "What did Jesus say to the woman caught in adultery?",
+"o": [
+"“Return to the Temple”",
+"“Return to your husband”",
+"“Go now and leave your life of sin”",
+"“Make a sacrifice”"
+],
+"a": 2,
+"e": "John 8:1–11 shows mercy and forgiveness."
+},
+{
+"q": "Which Buddhist precepts does adultery break?",
+"o": [
+"Third and Fourth",
+"First and Second",
+"Fourth and Fifth",
+"Second and Fifth"
+],
+"a": 0,
+"e": "Sexual misconduct and false speech."
+}
+];
+const L="ABCD", box=document.getElementById('quiz');
+let i=0, score=0, picks=[];
+function render(){
+  if(i>=Q.length) return done();
+  const x=Q[i];
+  box.innerHTML=`<div class="progress"><span>Question ${i+1} of ${Q.length}</span><span>Score: ${score}</span></div>
+  <div class="bar" aria-hidden="true"><span style="width:${i/Q.length*100}%"></span></div>
+  <h2 id="qh" tabindex="-1">${x.q}</h2>
+  <ul class="opts" role="list">${x.o.map((t,k)=>`<li><button class="opt" data-k="${k}"><b>${L[k]}</b><span>${t}</span></button></li>`).join('')}</ul>
+  <div class="feedback" id="fb"></div>
+  <div class="actions"><button class="btn" id="next" hidden>${i===Q.length-1?'See my score':'Next question'} →</button></div>`;
+  box.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>choose(+b.dataset.k)));
+  document.getElementById('next').addEventListener('click',()=>{i++;render();document.getElementById('qh')?.focus();});
+}
+function choose(k){
+  const x=Q[i], ok=k===x.a; picks[i]=k; if(ok) score++;
+  box.querySelectorAll('.opt').forEach((b,j)=>{b.disabled=true; if(j===x.a) b.classList.add('right'); else if(j===k) b.classList.add('wrong');});
+  const fb=document.getElementById('fb');
+  fb.className='feedback show '+(ok?'good':'bad');
+  fb.innerHTML=`<strong>${ok?'Correct, well done!':'Not quite. The answer is '+L[x.a]+'.'}</strong><p>${x.e}</p>`;
+  const n=document.getElementById('next'); n.hidden=false; n.focus();
+}
+function done(){
+  const msg=score>=8?'Excellent work: you know this chapter well.':score>=5?'Good effort: you have the main ideas. Review the ones you missed below.':'A good start. Look back at the slideshow, then try again.';
+  box.innerHTML=`<h2 id="qh" tabindex="-1">Your score</h2><p class="score">${score} / ${Q.length}</p><p>${msg}</p>
+  <ul class="review">${Q.map((x,j)=>`<li class="${picks[j]===x.a?'':'x'}"><b>${j+1}. ${x.q}</b><br><span class="ans">${picks[j]===x.a?'✓ You answered correctly: ':'Correct answer: '}${x.o[x.a]}</span></li>`).join('')}</ul>
+  <div class="actions"><button class="btn" id="again">Try again</button></div>`;
+  document.getElementById('again').addEventListener('click',()=>{i=0;score=0;picks=[];render();document.getElementById('qh').focus();});
+  document.getElementById('qh').focus();
+}
+render();
+</script>
+</body>
+</html>
