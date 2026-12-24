@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz: Prejudice, Discrimination and Equality</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@300;400;600;700&display=swap">
+<style>
+:root{--bg:#f1f6fb;--card:#fbf6ec;--ink:#3b2a20;--muted:#6e5a4c;--line:#e6dccb;
+  --blue:#CFE3F7;--blue-ink:#1F4F7A;--green:#D6EFDF;--green-ink:#245C3C;--red:#F6D5D1;--red-ink:#8E2F2A}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Avenir Next","Avenir","Nunito Sans",Arial,sans-serif;font-weight:400;line-height:1.55}
+main{max-width:760px;margin:0 auto;padding:clamp(24px,6vw,56px) 16px}
+.kicker{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--blue-ink);font-weight:700;margin:0 0 6px}
+h1{font-weight:400;font-size:clamp(1.7rem,4.5vw,2.4rem);line-height:1.2;margin:0 0 8px}
+.lede{color:var(--muted);margin:0 0 24px}
+.panel{background:var(--card);border-radius:16px;padding:clamp(20px,4vw,32px);border-top:6px solid var(--blue)}
+.progress{display:flex;justify-content:space-between;align-items:center;font-size:.9rem;color:var(--muted);margin-bottom:10px}
+.bar{height:10px;background:#fff;border-radius:999px;overflow:hidden;border:1px solid var(--line);margin-bottom:22px}
+.bar span{display:block;height:100%;background:var(--blue-ink);width:0;transition:width .3s}
+h2{font-weight:600;font-size:1.3rem;line-height:1.4;margin:0 0 18px}
+.opts{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.opt{width:100%;text-align:left;font:inherit;font-size:1.05rem;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer;display:flex;gap:12px;align-items:flex-start}
+.opt b{flex:none;width:1.8em;height:1.8em;border-radius:50%;background:var(--blue);color:var(--blue-ink);display:grid;place-items:center;font-size:.9rem}
+.opt:hover:not(:disabled){border-color:var(--blue-ink)}
+.opt:disabled{cursor:default}
+.opt.right{background:var(--green);border-color:var(--green-ink)}
+.opt.right b{background:var(--green-ink);color:#fff}
+.opt.wrong{background:var(--red);border-color:var(--red-ink)}
+.opt.wrong b{background:var(--red-ink);color:#fff}
+.feedback{margin-top:18px;border-radius:12px;padding:14px 16px;display:none}
+.feedback.show{display:block}
+.feedback.good{background:var(--green)} .feedback.bad{background:var(--blue)}
+.feedback p{margin:0}
+.feedback strong{display:block;margin-bottom:4px}
+.actions{display:flex;justify-content:flex-end;margin-top:20px;gap:10px;flex-wrap:wrap}
+.btn{font:inherit;font-weight:700;border:0;border-radius:999px;padding:12px 22px;cursor:pointer;background:var(--blue-ink);color:#fff}
+.btn.ghost{background:var(--blue);color:var(--blue-ink)}
+.btn[hidden]{display:none}
+.score{font-size:3rem;font-weight:700;color:var(--green-ink);line-height:1;margin:4px 0 8px}
+.review{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:8px}
+.review li{background:#fff;border-radius:10px;padding:10px 14px;border-left:6px solid var(--green-ink)}
+.review li.x{border-left-color:var(--red-ink)}
+.review .ans{color:var(--muted);font-size:.95rem}
+:focus-visible{outline:3px solid var(--blue-ink);outline-offset:3px}
+.note{font-size:.85rem;color:var(--muted);margin-top:18px}
+</style>
+</head>
+<body>
+<main>
+<p class="kicker">Religion, Human Rights and Social Justice · Chapter 3 · Quiz</p>
+<h1>Prejudice, Discrimination and Equality</h1>
+<p class="lede">Ten multiple-choice questions. Choose an answer to see if you are right, then move on. Keep the slideshow or chapter open if you need it.</p>
+<section class="panel" id="quiz" aria-live="polite"></section>
+<p class="note">Questions are based on Chapter 3 of the Religion, Human Rights and Social Justice unit and its slideshow notes.</p>
+</main>
+<script>
+const Q=[
+{
+"q": "What is prejudice?",
+"o": [
+"Acting unfairly towards someone",
+"An unfair opinion formed before knowing someone",
+"A legal step to remove barriers",
+"A rule applied to everyone"
+],
+"a": 1,
+"e": "It is an attitude held in the mind."
+},
+{
+"q": "Exams only on Saturdays, which excludes observant Jews, is an example of…",
+"o": [
+"Direct discrimination",
+"Positive action",
+"Indirect discrimination",
+"Stereotyping"
+],
+"a": 2,
+"e": "A neutral-looking rule that disadvantages a group."
+},
+{
+"q": "Under the Equality Act 2010, positive action is…",
+"o": [
+"Legal",
+"Always illegal",
+"Only allowed for churches",
+"Required for all jobs"
+],
+"a": 0,
+"e": "Positive discrimination is generally illegal."
+},
+{
+"q": "Who did Prophet Muhammad appoint as the first muezzin?",
+"o": [
+"Abdullah ibn Umm Maktum",
+"Malcolm X",
+"Khadijah",
+"Bilal ibn Rabah"
+],
+"a": 3,
+"e": "A formerly enslaved Black Ethiopian man."
+},
+{
+"q": "In 1699, Guru Gobind Singh gave all Sikh women which shared name?",
+"o": [
+"Singh",
+"Kaur",
+"Khalsa",
+"Granthi"
+],
+"a": 1,
+"e": "It means “princess”."
+},
+{
+"q": "Who became the Church of England’s first woman bishop in 2015?",
+"o": [
+"Libby Lane",
+"Phoebe",
+"Junia",
+"Mary Magdalene"
+],
+"a": 0,
+"e": "Women priests were ordained from 1994."
+},
+{
+"q": "Which verse do some evangelicals cite to restrict leadership to men?",
+"o": [
+"Galatians 3:28",
+"Romans 16:7",
+"1 Timothy 2:12",
+"Surah 16:97"
+],
+"a": 2,
+"e": "Egalitarians say it addressed one church in Ephesus."
+},
+{
+"q": "When did same-sex marriage become legal in England, Wales and Scotland?",
+"o": [
+"1967",
+"2010",
+"2020",
+"2014"
+],
+"a": 3,
+"e": "Northern Ireland followed in 2020."
+},
+{
+"q": "Which Catechism paragraph says every sign of unjust discrimination should be avoided?",
+"o": [
+"CCC 2358",
+"CCC 1700",
+"CCC 1930",
+"CCC 2402"
+],
+"a": 0,
+"e": "It condemns homophobia."
+},
+{
+"q": "In John 9:1–3, what did Jesus reject?",
+"o": [
+"Healing on the Sabbath",
+"The idea that disability is a punishment for sin",
+"Paying taxes",
+"Eating with sinners"
+],
+"a": 1,
+"e": "He broke any false link between disability and sin."
+}
+];
+const L="ABCD", box=document.getElementById('quiz');
+let i=0, score=0, picks=[];
+function render(){
+  if(i>=Q.length) return done();
+  const x=Q[i];
+  box.innerHTML=`<div class="progress"><span>Question ${i+1} of ${Q.length}</span><span>Score: ${score}</span></div>
+  <div class="bar" aria-hidden="true"><span style="width:${i/Q.length*100}%"></span></div>
+  <h2 id="qh" tabindex="-1">${x.q}</h2>
+  <ul class="opts" role="list">${x.o.map((t,k)=>`<li><button class="opt" data-k="${k}"><b>${L[k]}</b><span>${t}</span></button></li>`).join('')}</ul>
+  <div class="feedback" id="fb"></div>
+  <div class="actions"><button class="btn" id="next" hidden>${i===Q.length-1?'See my score':'Next question'} →</button></div>`;
+  box.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>choose(+b.dataset.k)));
+  document.getElementById('next').addEventListener('click',()=>{i++;render();document.getElementById('qh')?.focus();});
+}
+function choose(k){
+  const x=Q[i], ok=k===x.a; picks[i]=k; if(ok) score++;
+  box.querySelectorAll('.opt').forEach((b,j)=>{b.disabled=true; if(j===x.a) b.classList.add('right'); else if(j===k) b.classList.add('wrong');});
+  const fb=document.getElementById('fb');
+  fb.className='feedback show '+(ok?'good':'bad');
+  fb.innerHTML=`<strong>${ok?'Correct, well done!':'Not quite. The answer is '+L[x.a]+'.'}</strong><p>${x.e}</p>`;
+  const n=document.getElementById('next'); n.hidden=false; n.focus();
+}
+function done(){
+  const msg=score>=8?'Excellent work: you know this chapter well.':score>=5?'Good effort: you have the main ideas. Review the ones you missed below.':'A good start. Look back at the slideshow, then try again.';
+  box.innerHTML=`<h2 id="qh" tabindex="-1">Your score</h2><p class="score">${score} / ${Q.length}</p><p>${msg}</p>
+  <ul class="review">${Q.map((x,j)=>`<li class="${picks[j]===x.a?'':'x'}"><b>${j+1}. ${x.q}</b><br><span class="ans">${picks[j]===x.a?'✓ You answered correctly: ':'Correct answer: '}${x.o[x.a]}</span></li>`).join('')}</ul>
+  <div class="actions"><button class="btn" id="again">Try again</button></div>`;
+  document.getElementById('again').addEventListener('click',()=>{i=0;score=0;picks=[];render();document.getElementById('qh').focus();});
+  document.getElementById('qh').focus();
+}
+render();
+</script>
+</body>
+</html>
