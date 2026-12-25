@@ -59,6 +59,11 @@ a{color:inherit}
 @media(max-width:440px){.ttabs{grid-template-columns:minmax(0,1fr)}}
 .ttab{display:block;text-decoration:none;color:var(--ink);background:var(--cream);border:2px solid var(--line);border-top:6px solid var(--acc);border-radius:14px;padding:14px 16px;line-height:1.3;font-size:1.02rem;transition:transform .2s}
 .ttab:hover{transform:translateY(-2px)}
+.ttab.hasimg{padding-top:0;overflow:hidden}
+.ttab .tthumb{display:block;margin:0 -16px 12px;height:120px;background:var(--cream2);border-bottom:1px solid var(--line);overflow:hidden}
+.ttab .tthumb img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 25%;transition:transform .35s}
+.ttab.hasimg:hover .tthumb img{transform:scale(1.04)}
+@media(prefers-reduced-motion:reduce){.ttab .tthumb img{transition:none}}
 .ttab small{display:block;font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
 .ttab.on{background:var(--tint2);border-color:var(--acc);font-weight:400}
 .tnote{text-align:center;color:var(--muted)}
@@ -262,6 +267,9 @@ const ALEVEL={
     topics:['Religious beliefs, values and teachings','Sources of wisdom and authority','Practices that shape and express religious identity','Social and historical developments','Works of scholars','Religion and society']}
 };
 let ALNT=null;
+const ALIMG={"teleological": [520, 635, "William Paley, whose watchmaker analogy is the best-known form of the design argument. Portrait by George Romney", "public domain", "https://commons.wikimedia.org/wiki/File:William_Paley_by_George_Romney_(2).jpg"], "cosmological": [520, 520, "The Hubble Ultra Deep Field: thousands of galaxies in one small patch of sky. NASA and ESA", "public domain", "https://commons.wikimedia.org/wiki/File:Hubble_ultra_deep_field.jpg"], "ontological": [520, 624, "Anselm of Canterbury, who first set out the ontological argument. Early modern engraving", "public domain", "https://commons.wikimedia.org/wiki/File:AnselmCanterbury2_(cropped).jpg"], "s11": [520, 591, "The Great Isaiah Scroll from Qumran, at Isaiah 53. Photograph by Ardon Bar Hama", "public domain", "https://commons.wikimedia.org/wiki/File:Great_Isaiah_Scroll_Ch53.jpg"], "s12": [520, 298, "Model of Jerusalem in the late Second Temple period, Israel Museum. Photograph by Berthold Werner", "public domain", "https://commons.wikimedia.org/wiki/File:Jerusalem_Modell_BW_2.JPG"], "s21": [520, 584, "Papyrus 66 (c. AD 200), an early copy of John’s Gospel", "public domain", "https://commons.wikimedia.org/wiki/File:Papyrus66.jpg"], "s22": [520, 657, "The Good Shepherd, Catacomb of Saints Marcellinus and Peter, Rome, 3rd century", "public domain", "https://commons.wikimedia.org/wiki/File:The_Good_Shepherd,_Catacomb_of_Petrus_and_Marcellinus,_3rd_century_AD,_from_the_from_the_book_Die_Malereien_der_Katakomben_Roms,_pla_cropped_sharpenedmore.jpg"], "s23": [465, 423, "Giotto, The Marriage at Cana (detail), Scrovegni Chapel, Padua", "public domain", "https://commons.wikimedia.org/wiki/File:Giotto_-_Scrovegni_-_-24-_-_Marriage_at_Cana_excerpt.jpg"], "s31": [520, 520, "The Two-Source hypothesis: Matthew and Luke both draw on Mark and Q. Diagram by Parcly Taxel", "Free Art Licence", "https://commons.wikimedia.org/wiki/File:Synoptic_problem,_two-source_hypothesis.svg"], "s32": [349, 549, "Rylands Papyrus P52, a fragment of John 18 and the oldest known New Testament manuscript", "public domain", "https://commons.wikimedia.org/wiki/File:P52_recto.jpg"], "s51": [520, 617, "Vincent van Gogh, The Sower (1888)", "public domain", "https://commons.wikimedia.org/wiki/File:The_Sower_-_Vincent_Van_Gogh.jpg"], "s52": [520, 430, "Duccio, Christ before Pilate, from the Maestà altarpiece, Siena", "public domain", "https://commons.wikimedia.org/wiki/File:Duccio_di_Buoninsegna_-_Christ_Before_Pilate_Again_-_WGA06805.jpg"], "s53": [520, 370, "Caravaggio, The Supper at Emmaus (1601), National Gallery, London", "public domain", "https://commons.wikimedia.org/wiki/File:1602-3_Caravaggio,Supper_at_Emmaus_National_Gallery,_London.jpg"], "s61": [520, 599, "Fra Angelico, The Resurrection and the Women at the Tomb, San Marco, Florence", "public domain", "https://commons.wikimedia.org/wiki/File:Resurrection_of_Christ_and_Women_at_the_Tomb_by_Fra_Angelico_(San_Marco_cell_8).jpg"], "s62": [520, 348, "Attributed to Luca Giordano, Dives and Lazarus, Harvard Art Museums", "public domain", "https://commons.wikimedia.org/wiki/File:Luca_Giordano_-_Dives_and_Lazarus_-_1976.100_-_Fogg_Museum.jpg"]};
+const alThumb=k=>ALIMG[k]?`<span class="tthumb"><img src="img/alevel/${k}.jpg" alt="" loading="lazy" width="${ALIMG[k][0]}" height="${ALIMG[k][1]}"></span>`:'';
+const alFig=k=>{const m=ALIMG[k];if(!m)return'';return `<figure class="chfig${m[0]/m[1]<1.3?' tall':''}"><div class="ph"><img src="img/alevel/${k}.jpg" alt="${m[2]}" width="${m[0]}" height="${m[1]}" loading="lazy"></div><figcaption>${m[2]}. <span>${m[3]} · <a href="${m[4]}" target="_blank" rel="noopener">Wikimedia Commons</a></span></figcaption></figure>`};
 const ALSUB={'alevel-philosophy-1':[
   ['teleological','The Teleological argument','The argument from design: order and purpose in the world point to a designer.'],
   ['cosmological','The Cosmological argument','The argument from the existence of the universe: everything that exists has a cause, which points to a first cause.'],
@@ -274,16 +282,16 @@ function alevelPage(a,n,sub){
     return `<section class="panel ${A.cls} solopage"><div class="wrap">
     <a class="back" href="#${a}">← Back</a>
     <div class="intro"><h2>Philosophical topics</h2></div>
-    <nav class="ttabs" aria-label="Philosophical topics">${S.map(([id,t])=>`<a class="ttab${id===sub?' on':''}" href="#${a}-${n}-${id}"${id===sub?' aria-current="page"':''}><small>Topic</small>${t}</a>`).join('')}</nav>
-    ${x?`<div class="band sub"><h2>${x[1]}</h2><p>${x[2]}</p><p>Notes, slideshows, workbooks and quizzes for this argument are being prepared.</p></div>`:`<p class="tnote">Choose a topic above.</p>`}
+    <nav class="ttabs" aria-label="Philosophical topics">${S.map(([id,t])=>`<a class="ttab hasimg${id===sub?' on':''}" href="#${a}-${n}-${id}"${id===sub?' aria-current="page"':''}>${alThumb(id)}<small>Topic</small>${t}</a>`).join('')}</nav>
+    ${x?`<div class="band sub"><h2>${x[1]}</h2>${alFig(x[0])}<p>${x[2]}</p><p>Notes, slideshows, workbooks and quizzes for this argument are being prepared.</p></div>`:`<p class="tnote">Choose a topic above.</p>`}
   </div></section>`}
   const NT=a==='alevel-nt'&&n&&ALNT&&ALNT[n];
   if(NT&&NT.sections.length){const x=NT.sections.find(z=>z.id===sub);
     return `<section class="panel ${A.cls} solopage"><div class="wrap">
     <a class="back" href="#${a}">← Back</a>
     <div class="intro"><h2>${A.topics[n-1]}</h2><p>Choose a section to begin.</p></div>
-    <nav class="ttabs" aria-label="${A.topics[n-1]}">${NT.sections.map(z=>`<a class="ttab${z.id===sub?' on':''}" href="#${a}-${n}-${z.id}"${z.id===sub?' aria-current="page"':''}><small>Section ${z.n}</small>${z.title}</a>`).join('')}</nav>
-    ${x?`<article class="band sub prose ntprose"><p class="code">Section ${x.n}</p><h2>${x.title}</h2>${x.html}</article>`:`<p class="tnote">Choose a section above.</p>`}
+    <nav class="ttabs" aria-label="${A.topics[n-1]}">${NT.sections.map(z=>`<a class="ttab hasimg${z.id===sub?' on':''}" href="#${a}-${n}-${z.id}"${z.id===sub?' aria-current="page"':''}>${alThumb(z.id)}<small>Section ${z.n}</small>${z.title}</a>`).join('')}</nav>
+    ${x?`<article class="band sub prose ntprose"><p class="code">Section ${x.n}</p><h2>${x.title}</h2>${alFig(x.id)}${x.html}</article>`:`<p class="tnote">Choose a section above.</p>`}
     ${NT.todo.length?`<p class="tnote">Still to come: ${NT.todo.join(' · ')}</p>`:''}
   </div></section>`}
   if(n)return `<section class="panel ${A.cls} solopage"><div class="wrap">
