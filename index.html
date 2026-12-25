@@ -235,10 +235,18 @@ const ALEVEL={
   'alevel-christianity':{cls:'al4',title:'Christianity',paper:'Paper 4, Option 4B',code:'9RS0/4B',blurb:'The study of Christianity: beliefs, sources of authority, practice, history, scholars and society.',
     topics:['Religious beliefs, values and teachings','Sources of wisdom and authority','Practices that shape and express religious identity','Social and historical developments','Works of scholars','Religion and society']}
 };
-function alevelPage(a,n){
+const ALSUB={'alevel-philosophy-1':[
+  ['teleological','The Teleological argument','The argument from design: order and purpose in the world point to a designer.'],
+  ['cosmological','The Cosmological argument','The argument from the existence of the universe: everything that exists has a cause, which points to a first cause.'],
+  ['ontological','The Ontological argument','An argument from the idea of God alone: it reasons a priori, without relying on evidence from the world.']]};
+function alevelPage(a,n,sub){
   const A=ALEVEL[a];
   const tabs=A.topics.map((t,k)=>`<a class="ttab${k+1===n?' on':''}" href="#${a}-${k+1}"${k+1===n?' aria-current="page"':''}><small>Topic ${k+1}</small>${t}</a>`).join('');
-  const body=n?`<div class="band"><p class="code">Edexcel A level · ${A.code} · Topic ${n}</p><h2>${A.topics[n-1]}</h2><p>Notes, slideshows, workbooks and quizzes for this topic are being prepared.</p></div>`
+  const S=ALSUB[`${a}-${n}`];
+  const body=S?`<div class="band"><p class="code">Edexcel A level · ${A.code} · Topic ${n}</p><h2>${A.topics[n-1]}</h2><p>Choose an argument.</p></div>
+    <nav class="ttabs" aria-label="${A.topics[n-1]}">${S.map(([id,t])=>`<a class="ttab${id===sub?' on':''}" href="#${a}-${n}-${id}"${id===sub?' aria-current="page"':''}><small>Argument</small>${t}</a>`).join('')}</nav>
+    ${(()=>{const x=S.find(z=>z[0]===sub);return x?`<div class="band sub"><p class="code">Topic ${n} · Argument</p><h2>${x[1]}</h2><p>${x[2]}</p><p>Notes, slideshows, workbooks and quizzes for this argument are being prepared.</p></div>`:''})()}`
+    :n?`<div class="band"><p class="code">Edexcel A level · ${A.code} · Topic ${n}</p><h2>${A.topics[n-1]}</h2><p>Notes, slideshows, workbooks and quizzes for this topic are being prepared.</p></div>`
     :`<p class="tnote">Choose a topic above. Students take three of the four A level papers.</p>`;
   return `<section class="panel ${A.cls}"><div class="wrap">
     <div class="intro"><p class="code">Edexcel A level Religious Studies · ${A.paper} (${A.code})</p><h2>${A.title}</h2><p>${A.blurb}</p></div>
@@ -548,9 +556,9 @@ function route(){
   const al=h.startsWith('alevel');
   document.getElementById('tl-gcse').hidden=al;document.getElementById('tl-alevel').hidden=!al;
   if(al){document.getElementById('lv-gcse').removeAttribute('aria-current');document.getElementById('lv-alevel').setAttribute('aria-current','page')}else{document.getElementById('lv-alevel').removeAttribute('aria-current');document.getElementById('lv-gcse').setAttribute('aria-current','page')}
-  if(al){const m=h.match(/^(alevel-[a-z]+)(?:-(\d))?$/);const a=m&&ALEVEL[m[1]]?m[1]:'alevel-philosophy';const n=m&&m[2]&&+m[2]<=ALEVEL[a].topics.length?+m[2]:0;
+  if(al){const m=h.match(/^(alevel-[a-z]+)(?:-(\d)(?:-([a-z]+))?)?$/);const a=m&&ALEVEL[m[1]]?m[1]:'alevel-philosophy';const n=m&&m[2]&&+m[2]<=ALEVEL[a].topics.length?+m[2]:0;
     for(const t of tabs){const on=t.dataset.area===a;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;if(on)view.setAttribute('aria-labelledby',t.id)}
-    view.innerHTML=alevelPage(a,n);if(n)view.querySelector('.band')?.scrollIntoView({block:'nearest'});return}
+    const sub=n&&m[3]?m[3]:'';view.innerHTML=alevelPage(a,n,sub);if(n)view.querySelector(sub?'.band.sub':'.band')?.scrollIntoView({block:'nearest'});return}
   const um=h.match(new RegExp(`^(${Object.keys(UNIT_INFO).join('|')})(?:-(.+))?$`));
   const a=um?(UNIT_INFO[um[1]].area||'religion'):h.startsWith('philosophy-ethics')?'philosophy-ethics':'religion';
   const b=BOARDS.find(x=>h===`${a}-${x.id}`);
