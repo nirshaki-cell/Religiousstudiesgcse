@@ -247,6 +247,7 @@ function alevelPage(a,n,sub){
   const S=ALSUB[`${a}-${n}`];
   if(S){const x=S.find(z=>z[0]===sub);
     return `<section class="panel ${A.cls} solopage"><div class="wrap">
+    <a class="back" href="#${a}">← Back</a>
     <div class="intro"><h2>Philosophical topics</h2></div>
     <nav class="ttabs" aria-label="Philosophical topics">${S.map(([id,t])=>`<a class="ttab${id===sub?' on':''}" href="#${a}-${n}-${id}"${id===sub?' aria-current="page"':''}><small>Topic</small>${t}</a>`).join('')}</nav>
     ${x?`<div class="band sub"><h2>${x[1]}</h2><p>${x[2]}</p><p>Notes, slideshows, workbooks and quizzes for this argument are being prepared.</p></div>`:`<p class="tnote">Choose a topic above.</p>`}
