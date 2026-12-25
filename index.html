@@ -65,11 +65,14 @@ a{color:inherit}
 .ntprose .lead{font-size:1.12rem;line-height:1.65;border-left:5px solid var(--acc);padding:4px 0 4px 16px;margin:6px 0 22px}
 .ntprose .evalbox{background:var(--tint2);border-radius:14px;padding:6px 20px 14px;margin:18px 0 8px}
 .ntprose .evalbox h4{margin-top:16px}
-.ntprose .nttoc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 18px;margin:0 0 24px;font-size:.98rem}
-.ntprose .nttoc strong{display:block;margin-bottom:6px}
-.ntprose .nttoc ol{margin:0;padding-left:1.4em;columns:2;column-gap:28px}
-@media(max-width:700px){.ntprose .nttoc ol{columns:1}}
-.ntprose .nttoc a{color:var(--ink)}
+.ntprose .nttoc{max-width:none;margin:4px 0 30px}
+.ntprose .nttoc>strong{display:block;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:400;margin:0 0 10px}
+.ntprose .ntgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:760px){.ntprose .ntgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:440px){.ntprose .ntgrid{grid-template-columns:minmax(0,1fr)}}
+.ntprose .nttab{display:block;text-decoration:none;color:var(--ink);background:var(--cream);border:2px solid var(--line);border-top:6px solid var(--acc);border-radius:14px;padding:12px 14px;line-height:1.3;font-size:.98rem;transition:transform .2s}
+.ntprose .nttab:hover{transform:translateY(-2px);background:var(--tint2);border-color:var(--acc)}
+.ntprose .nttab small{display:block;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
 .ntprose ul ul{margin:6px 0 4px}
 .band.ntprose{max-width:none}
 .band.ntprose p:not(.code):not(.gapnote){color:inherit}
@@ -600,7 +603,7 @@ function route(){
   document.body.classList.toggle('solo',/^alevel-[a-z]+-\d/.test(h));
   if(al){const m=h.match(/^(alevel-[a-z]+)(?:-(\d)(?:-([a-z0-9]+))?)?$/);const a=m&&ALEVEL[m[1]]?m[1]:'alevel-philosophy';const n=m&&m[2]&&+m[2]<=ALEVEL[a].topics.length?+m[2]:0;
     for(const t of tabs){const on=t.dataset.area===a;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;if(on)view.setAttribute('aria-labelledby',t.id)}
-    const sub=n&&m[3]?m[3]:'';if(a==='alevel-nt'&&n&&!ALNT){view.innerHTML='<section class="panel al3 solopage"><div class="wrap"><p class="tnote">Loading…</p></div></section>';fetch('alevel-nt.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{ALNT=d;route()}).catch(()=>{ALNT={};route()});return}view.innerHTML=alevelPage(a,n,sub);{const art=view.querySelector('.ntprose');if(art){const hs=[...art.querySelectorAll('h3')];if(hs.length>3){hs.forEach((h,i)=>h.id='nt-h'+i);const t=document.createElement('nav');t.className='nttoc';t.setAttribute('aria-label','In this section');t.innerHTML='<strong>In this section</strong><ol>'+hs.map((h,i)=>`<li><a href="javascript:void 0" data-t="nt-h${i}">${h.textContent.replace(/^\d+\.\s*/,'')}</a></li>`).join('')+'</ol>';const lead=art.querySelector('.lead');(lead||art.querySelector('h2')).after(t);t.addEventListener('click',e=>{const a=e.target.closest('a[data-t]');if(a){e.preventDefault();document.getElementById(a.dataset.t).scrollIntoView({behavior:'smooth',block:'start'})}})}}}if(n&&!sub)window.scrollTo(0,0);else if(sub)view.querySelector('.band.sub')?.scrollIntoView({block:'nearest'});return}
+    const sub=n&&m[3]?m[3]:'';if(a==='alevel-nt'&&n&&!ALNT){view.innerHTML='<section class="panel al3 solopage"><div class="wrap"><p class="tnote">Loading…</p></div></section>';fetch('alevel-nt.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{ALNT=d;route()}).catch(()=>{ALNT={};route()});return}view.innerHTML=alevelPage(a,n,sub);{const art=view.querySelector('.ntprose');if(art){const hs=[...art.querySelectorAll('h3')];if(hs.length>3){hs.forEach((h,i)=>h.id='nt-h'+i);const t=document.createElement('nav');t.className='nttoc';t.setAttribute('aria-label','In this section');t.innerHTML='<strong>In this section</strong><div class="ntgrid">'+hs.map((h,i)=>`<a class="nttab" href="javascript:void 0" data-t="nt-h${i}"><small>Part ${i+1}</small>${h.textContent.replace(/^\d+\.\s*/,'')}</a>`).join('')+'</div>';const lead=art.querySelector('.lead');(lead||art.querySelector('h2')).after(t);t.addEventListener('click',e=>{const a=e.target.closest('a[data-t]');if(a){e.preventDefault();document.getElementById(a.dataset.t).scrollIntoView({behavior:'smooth',block:'start'})}})}}}if(n&&!sub)window.scrollTo(0,0);else if(sub)view.querySelector('.band.sub')?.scrollIntoView({block:'nearest'});return}
   const um=h.match(new RegExp(`^(${Object.keys(UNIT_INFO).join('|')})(?:-(.+))?$`));
   const a=um?(UNIT_INFO[um[1]].area||'religion'):h.startsWith('philosophy-ethics')?'philosophy-ethics':'religion';
   const b=BOARDS.find(x=>h===`${a}-${x.id}`);
